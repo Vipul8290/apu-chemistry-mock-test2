@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>APU Chemistry Mock Test 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500&display=swap">
+<style>
+/* Layout: calm exam-hall page. Sticky bar (timer + section tabs), question column left, numbered palette right. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eaeef4; --ink:#16202e; --muted:#566377; --line:#d5dce6;
+  --accent:#1f56c4; --accent-ink:#ffffff; --accent-soft:#e3ecfb;
+  --ok:#17743f; --ok-soft:#e2f4e9; --bad:#b3261e; --bad-soft:#fbe7e5; --flag:#a8610a; --flag-soft:#fdf0dc;
+  --font-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-serif:'IBM Plex Serif',Georgia,'Times New Roman',serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1520; --surface:#162131; --surface-2:#1d2b3e; --ink:#e7edf5; --muted:#9bacc0; --line:#2b3a4f;
+    --accent:#7aa5ff; --accent-ink:#0b1424; --accent-soft:#1b2c4d;
+    --ok:#5ed08c; --ok-soft:#14301f; --bad:#ff8a80; --bad-soft:#3a1a18; --flag:#f0b25a; --flag-soft:#3a2a10;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1520; --surface:#162131; --surface-2:#1d2b3e; --ink:#e7edf5; --muted:#9bacc0; --line:#2b3a4f;
+  --accent:#7aa5ff; --accent-ink:#0b1424; --accent-soft:#1b2c4d;
+  --ok:#5ed08c; --ok-soft:#14301f; --bad:#ff8a80; --bad-soft:#3a1a18; --flag:#f0b25a; --flag-soft:#3a2a10;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:30}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{max-width:1180px;margin-inline:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+sub{font-size:.72em;line-height:0}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+.btn{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--line);background:var(--surface);font-weight:500}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-quiet{background:transparent}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* Start */
+.start{max-width:780px;padding-block:44px 80px}
+.eyebrow{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.start h1{font-size:clamp(1.9rem,5.5vw,2.8rem);line-height:1.12;margin-top:10px;font-weight:600}
+.lede{margin-top:14px;color:var(--muted);max-width:60ch;font-size:1.05rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 24px;margin:28px 0;padding:18px 0;border-block:1px solid var(--line)}
+.facts div{min-width:0}
+.facts dt{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.facts dd{margin:2px 0 0;font-weight:500}
+.scroll-x{overflow-x:auto}
+.plan{width:100%;border-collapse:collapse;font-size:.95rem}
+.plan th,.plan td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.plan th{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.plan td:nth-child(2),.plan td:nth-child(3){white-space:nowrap}
+.notes{margin:24px 0 0;padding-left:20px;display:grid;gap:6px;max-width:64ch}
+.disclaimer{margin-top:20px;padding:12px 14px;background:var(--flag-soft);border-radius:6px;font-size:.92rem;max-width:64ch}
+.start-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.resume{margin-top:28px;padding:16px;background:var(--accent-soft);border-radius:6px;max-width:64ch}
+.resume p{margin-bottom:12px}
+.resume .row{display:flex;flex-wrap:wrap;gap:10px}
+
+/* Exam bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-block:8px}
+.brand{font-weight:600;flex:1 1 auto;min-width:0}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.timer{font-family:var(--font-mono);font-weight:600;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.timer.warn{color:var(--bad)}
+.tabs{display:flex;gap:4px;overflow-x:auto;flex:1 1 100%;order:3;margin-inline:-4px;padding-inline:4px}
+.tab{flex:0 0 auto;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font-weight:500;white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tab .cnt{font-family:var(--font-mono);font-size:.8rem;margin-left:4px}
+@media (min-width:900px){.tabs{flex:0 1 auto;order:0}}
+
+.exam-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;padding-block:24px 64px;align-items:start}
+@media (max-width:860px){.exam-grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;min-width:0}
+@media (max-width:480px){.card{padding:16px}}
+.qmeta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;font-size:.88rem;color:var(--muted)}
+.flagbtn{min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:transparent;font-size:.88rem}
+.flagbtn.on{background:var(--flag-soft);border-color:var(--flag);color:var(--flag);font-weight:600}
+.passage{background:var(--surface-2);border-radius:6px;padding:16px 18px;margin-bottom:18px;font-family:var(--font-serif);line-height:1.75;max-width:72ch}
+.passage .plabel{font-family:var(--font-body);font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+.tbl-wrap{overflow-x:auto;margin-bottom:18px}
+.dt{border-collapse:collapse;min-width:260px;font-size:.95rem}
+.dt caption{caption-side:top;text-align:left;font-weight:600;padding-bottom:6px}
+.dt th,.dt td{border:1px solid var(--line);padding:8px 14px;text-align:left}
+.dt thead th{background:var(--surface-2);font-size:.82rem;letter-spacing:.04em}
+.dt tbody th{font-weight:500}
+.dt td.num{font-family:var(--font-mono);text-align:right;font-variant-numeric:tabular-nums}
+.gr{margin:0 0 18px;max-width:520px}
+.gr figcaption{font-weight:600;padding-bottom:8px}
+.gr-row{display:grid;grid-template-columns:92px minmax(0,1fr) 40px;align-items:center;gap:10px;padding:4px 0}
+.gr-l{font-size:.9rem;color:var(--muted)}
+.gr-t{height:20px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.gr-b{display:block;height:100%;background:var(--accent);border-radius:3px}
+.gr-v{font-family:var(--font-mono);font-weight:600;font-size:.9rem;text-align:right}
+.qtext{font-size:1.12rem;font-weight:500;line-height:1.5;margin-bottom:16px;max-width:68ch}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer;min-width:0}
+.opt:hover{border-color:var(--accent)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt .key{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;font-family:var(--font-mono);font-weight:600;font-size:.85rem;color:var(--muted)}
+.opt .txt{min-width:0;overflow-wrap:anywhere;padding-top:2px}
+.opt input:focus-visible + .key{outline:3px solid var(--accent);outline-offset:2px}
+.opt.sel{background:var(--accent-soft);border-color:var(--accent)}
+.opt.sel .key{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.qfoot{margin-top:14px;display:flex;justify-content:flex-start}
+.linkbtn{border:0;background:transparent;color:var(--accent);text-decoration:underline;padding:6px 0;min-height:36px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 118px);min-width:0}
+@media (max-width:860px){.side{position:static}}
+.side h2{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+.pal-sec + .pal-sec{margin-top:16px}
+.pal-title{font-size:.88rem;font-weight:600;margin-bottom:8px}
+.pal-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pn{position:relative;min-height:40px;border:1px solid var(--line);border-radius:5px;background:var(--surface);font-family:var(--font-mono);font-weight:500;font-size:.88rem}
+.pn.ans{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pn.flag::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--flag);box-shadow:0 0 0 2px var(--surface)}
+.pn.cur{outline:2px solid var(--ink);outline-offset:2px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:18px 0;font-size:.82rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:8px}
+.sw{width:16px;height:16px;border-radius:4px;border:1px solid var(--line);flex:0 0 auto;position:relative}
+.sw.a{background:var(--accent);border-color:var(--accent)}
+.sw.f::after{content:"";position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--flag)}
+.sw.c{outline:2px solid var(--ink);outline-offset:1px}
+.prog{font-size:.9rem;margin-bottom:12px}
+.side .btn{width:100%}
+
+/* Overlay */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(10,16,26,.55);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.dialog{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:22px;max-width:460px;width:100%}
+.dialog h2{font-size:1.25rem;margin-bottom:10px}
+.dialog .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+
+/* Result */
+.result{padding-block:36px 80px}
+.result h1{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:600}
+.banner{margin-top:12px;padding:10px 14px;background:var(--flag-soft);border-radius:6px;max-width:64ch}
+.score{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:20px}
+.score .big{font-family:var(--font-mono);font-weight:600;font-size:clamp(2.6rem,9vw,4rem);line-height:1}
+.score .pct{color:var(--muted);font-size:1.1rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 24px;margin:24px 0;padding-block:16px;border-block:1px solid var(--line)}
+.stats dt{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.stats dd{margin:2px 0 0;font-family:var(--font-mono);font-weight:600;font-size:1.3rem}
+.secbars{display:grid;gap:14px;max-width:640px}
+.secrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.secrow .track{grid-column:1 / -1;height:10px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.secrow .fill{height:100%;background:var(--accent);border-radius:5px}
+.secrow .v{font-family:var(--font-mono);font-weight:600}
+.focus{margin-top:18px;max-width:64ch}
+.result-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.review-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:40px 0 8px}
+.review-head h2{font-size:1.3rem}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface)}
+.filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rv{padding:20px 0;border-top:1px solid var(--line);max-width:760px}
+.rv-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px;font-size:.88rem;color:var(--muted)}
+.pill{padding:2px 10px;border-radius:999px;font-weight:600;font-size:.8rem}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.skip{background:var(--surface-2);color:var(--muted)}
+.rv details{margin-bottom:12px}
+.rv summary{cursor:pointer;color:var(--accent);min-height:32px}
+.rv .passage{margin-top:8px}
+.rv .opts .opt{cursor:default}
+.rv .opt:hover{border-color:var(--line)}
+.rv .opt.correct{background:var(--ok-soft);border-color:var(--ok)}
+.rv .opt.correct .key{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.rv .opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.rv .opt.wrong .key{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.tag{display:block;font-size:.78rem;font-weight:600;margin-top:2px}
+.opt.correct .tag{color:var(--ok)}
+.opt.wrong .tag{color:var(--bad)}
+.expl{margin-top:12px;padding:12px 14px;background:var(--surface-2);border-radius:6px;font-size:.95rem}
+.expl b{font-weight:600}
+.empty{padding:24px 0;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+
+</head>
+<body>
+<main id="start" class="gut">
+  <div class="page start">
+    <p class="eyebrow">Practice paper · unofficial · harder than Set 1</p>
+    <h1>APU B.Sc. Chemistry Mock Test 2027 · Set 2</h1>
+    <p class="lede">Same pattern as Set 1, with harder multi-step questions. Every question is a familiar Class 9 and 10 type: profit and discount, average speed, mole calculations, pH, bar graphs and data tables.</p>
+
+    <dl class="facts">
+      <div><dt>Duration</dt><dd>3 hours</dd></div>
+      <div><dt>Questions</dt><dd>60, one at a time</dd></div>
+      <div><dt>Marking</dt><dd>1 mark each, no negative marking</dd></div>
+    </dl>
+
+    <div class="scroll-x">
+      <table class="plan">
+        <thead><tr><th scope="col">Section</th><th scope="col">Questions</th><th scope="col">Numbers</th><th scope="col">Covers</th></tr></thead>
+        <tbody>
+          <tr><td>Reading Comprehension</td><td>20</td><td>1–20</td><td>Three passages (inference, tone, author's purpose), grammar, vocabulary, paragraph completion, sentence order</td></tr>
+          <tr><td>Quantitative Reasoning</td><td>20</td><td>21–40</td><td>Successive percentages, mixtures, average speed, trains, probability, counting, bar graph, table, series, reasoning</td></tr>
+          <tr><td>Domain 3: Science</td><td>20</td><td>41–60</td><td>Mole and molarity, periodic trends, redox, pH, organic naming, physics numericals, data tables, bar graph, experiments</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="notes">
+      <li>Move between sections freely and change answers until you submit.</li>
+      <li>Mark a question for review and it gets an amber dot in the palette.</li>
+      <li>Keys: 1 to 4 pick an answer, left and right arrows change question.</li>
+      <li>Progress and the timer are saved in this browser, so a refresh will not reset them.</li>
+      <li>After submitting you get a section-wise score and an explanation for every question.</li>
+    </ul>
+
+    <p class="disclaimer">These are original practice questions written from the exam pattern, not past APU papers. The 1-mark scheme is a practice assumption. Check the official APU website for the latest rules and sample papers.</p>
+
+    <div id="resumeBox" class="resume" hidden>
+      <p id="resumeText"></p>
+      <div class="row">
+        <button type="button" class="btn btn-primary" id="resumeBtn">Resume test</button>
+        <button type="button" class="btn" id="freshBtn">Start a new test</button>
+      </div>
+    </div>
+
+    <div class="start-actions" id="startActions">
+      <button type="button" class="btn btn-primary" id="startBtn">Start the 3-hour test</button>
+    </div>
+  </div>
+</main>
+
+<div id="exam" hidden>
+  <header class="bar">
+    <div class="gut">
+      <div class="page bar-in">
+        <div class="brand">APU Chemistry Mock 2<small id="ansCount"></small></div>
+        <div class="timer" id="timer" role="timer" aria-label="Time left">3:00:00</div>
+        <button type="button" class="btn btn-primary" id="submitBtn">Submit</button>
+        <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+      </div>
+    </div>
+  </header>
+  <div class="gut">
+    <div class="page exam-grid">
+      <section aria-label="Question">
+        <div class="card" id="qCard"></div>
+        <div class="nav">
+          <button type="button" class="btn" id="prevBtn">Previous</button>
+          <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
+        </div>
+      </section>
+      <aside class="side card" aria-label="Question palette">
+        <h2>Question palette</h2>
+        <div id="pal"></div>
+        <div class="legend">
+          <span><i class="sw a"></i>Answered</span>
+          <span><i class="sw"></i>Not answered</span>
+          <span><i class="sw f"></i>Marked</span>
+          <span><i class="sw c"></i>Current</span>
+        </div>
+        <button type="button" class="btn" id="submitBtn2">Submit test</button>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<main id="result" class="gut" hidden>
+  <div class="page result">
+    <p class="eyebrow">APU B.Sc. Chemistry Mock Test · Set 2</p>
+    <h1>Your result</h1>
+    <p class="banner" id="autoBanner" hidden>Time ran out, so the test was submitted automatically.</p>
+    <div class="score"><span class="big" id="scoreBig"></span><span class="pct" id="scorePct"></span></div>
+    <dl class="stats" id="stats"></dl>
+    <div class="secbars" id="secBars"></div>
+    <p class="focus" id="focusLine"></p>
+    <div class="result-actions">
+      <button type="button" class="btn btn-primary" id="retakeBtn">Take the test again</button>
+    </div>
+    <div class="review-head">
+      <h2>Review every question</h2>
+      <div class="filters" id="filters">
+        <button type="button" data-f="all" class="on">All</button>
+        <button type="button" data-f="bad">Wrong</button>
+        <button type="button" data-f="skip">Skipped</button>
+      </div>
+    </div>
+    <div id="review"></div>
+  </div>
+</main>
+
+<div id="confirm" class="overlay" role="dialog" aria-modal="true" aria-labelledby="cTitle" hidden>
+  <div class="dialog">
+    <h2 id="cTitle">Submit the test?</h2>
+    <p id="cBody"></p>
+    <div class="row">
+      <button type="button" class="btn" id="keepBtn">Keep working</button>
+      <button type="button" class="btn btn-primary" id="doSubmit">Submit now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SECTIONS=[
+  {name:`Reading Comprehension`,short:`Reading`,from:0,to:19},
+  {name:`Quantitative Reasoning`,short:`Quant`,from:20,to:39},
+  {name:`Domain 3: Science`,short:`Science`,from:40,to:59}
+];
+const PASSAGES={
+  water:{title:`Passage 1 · Groundwater`,text:`In many parts of India, farmers draw water from the ground faster than the rain can refill it. Tube wells that once struck water at thirty feet now have to be drilled beyond three hundred. Cheap electricity encourages farmers to pump freely, and crops such as paddy, which need a great deal of water, are grown even in dry regions. Experts have suggested several remedies: charging for electricity according to use, encouraging crops that need less water, and building small structures that let rainwater seep into the soil. None of these is simple. Farmers whose income depends on paddy cannot be expected to switch crops unless they are sure of a fair price for the new crop. Yet villages that have brought their water levels back up, for example by building check dams together, show that change is possible when people can see a direct benefit in it.`},
+  lavoisier:{title:`Passage 2 · Burning and weighing`,text:`Until the late eighteenth century, many chemists believed that a burning substance released an invisible material called phlogiston. The idea explained why a candle goes out in a closed jar, but it failed on one point: metals become heavier, not lighter, when they are burnt. Antoine Lavoisier repeated such experiments in sealed vessels and weighed everything before and after. He found that the total mass did not change. The metal had gained weight because it combined with a part of the air, which he named oxygen. Lavoisier's greatest contribution was perhaps less a single discovery than a habit: he insisted that explanations must agree with careful measurements. Not every chemist accepted his ideas at once. Some defended phlogiston for years, adjusting the theory to fit each new result. Yet in time, the account that explained more with fewer assumptions won out.`},
+  pay:{title:`Passage 3 · Digital payments`,text:`Digital payments have spread quickly in Indian towns, where even a tea seller may now display a QR code. Supporters say the change brings clear gains: every transaction leaves a record, small traders can get loans because lenders can see their sales, and cash is no longer lost or stolen. But the benefits are uneven. People without smartphones, or those who cannot easily follow instructions on a screen, may be pushed to the edges of the economy. A payment that fails halfway can also leave a poor household unsure whether the money has left its account. Digital payments, then, are neither a cure for every problem nor a danger in themselves. Their value depends on whether the systems around them are made simple, reliable and open to everyone.`}
+};
+const TABLES={
+  marks:{caption:`Marks scored by three students (out of 100)`,head:[`Student`,`Mathematics`,`Science`,`English`],rows:[[`Aman`,`72`,`80`,`64`],[`Bina`,`90`,`66`,`78`],[`Chetan`,`58`,`94`,`82`]]},
+  heat:{caption:`Temperature of a block of ice being heated steadily`,head:[`Time (min)`,`Temperature (°C)`],rows:[[`0`,`−10`],[`2`,`0`],[`4`,`0`],[`6`,`0`],[`8`,`12`]]},
+  forest:{caption:`Forest cover of a state`,head:[`Year`,`Forest cover (thousand sq km)`],rows:[[`2001`,`600`],[`2011`,`540`],[`2021`,`513`]]},
+  pm:{caption:`PM2.5 level in a city on five days`,head:[`Day`,`PM2.5 (µg/m³)`],rows:[[`Monday`,`60`],[`Tuesday`,`90`],[`Wednesday`,`120`],[`Thursday`,`75`],[`Friday`,`45`]]}
+};
+const GRAPHS={
+  cities:{caption:`Population of four cities (in lakh)`,data:[[`City P`,40],[`City Q`,30],[`City R`,50],[`City S`,30]]},
+  co2:{caption:`Carbon dioxide emissions by sector (million tonnes)`,data:[[`Power`,450],[`Transport`,250],[`Industry`,200],[`Agriculture`,100]]}
+};
+const Q=[
+/* ---------- Section 1: Reading Comprehension (1-20) ---------- */
+{s:0,p:'water',q:`Which statement best expresses the main idea of the passage?`,o:[`Farmers in India should stop growing paddy altogether.`,`Groundwater is being used faster than it is refilled, and the remedies work only if farmers have a reason to change.`,`Cheap electricity is the only cause of the water shortage.`,`Check dams are the best answer for every village.`],a:1,e:`The passage describes over-pumping, lists remedies, says none is simple, and ends with villages that changed when they saw a benefit. The other options are too narrow or go beyond the text.`},
+{s:0,p:'water',q:`According to the passage, why can farmers not simply be asked to stop growing paddy?`,o:[`Paddy is the only crop that grows in dry regions.`,`Experts have not suggested any other crops.`,`Their income depends on paddy, so they need an assurance of a fair price for any new crop.`,`Electricity is too costly for other crops.`],a:2,e:`The passage says farmers whose income depends on paddy cannot be expected to switch unless they are sure of a fair price for the new crop.`},
+{s:0,p:'water',q:`Which of the following is NOT suggested in the passage as a remedy?`,o:[`Charging for electricity according to use`,`Encouraging crops that need less water`,`Building small structures that let rainwater sink into the soil`,`Banning the use of tube wells`],a:3,e:`The three remedies listed are pricing electricity by use, supporting low-water crops, and rainwater structures. Banning tube wells is never mentioned.`},
+{s:0,p:'water',q:`The author's attitude towards solving the problem is best described as:`,o:[`cautiously hopeful`,`openly hostile to farmers`,`completely hopeless`,`casually unconcerned`],a:0,e:`The author says none of the remedies is simple, but ends by saying change is possible when people see a benefit. That mix is cautious hope.`},
+{s:0,p:'water',q:`The word "seep" in the passage most nearly means:`,o:[`flow quickly in a large stream`,`pass slowly through small openings`,`evaporate into the air`,`freeze solid`],a:1,e:`Rainwater that seeps into soil moves slowly through tiny gaps.`},
+
+{s:0,p:'lavoisier',q:`Which observation was difficult to explain with the phlogiston idea?`,o:[`A candle goes out in a closed jar.`,`Metals become heavier when they are burnt.`,`Burning gives out heat and light.`,`Air cannot be seen.`],a:1,e:`If burning released a material, things should get lighter. Metals got heavier, which the idea could not explain. The passage says the candle in a closed jar was explained.`},
+{s:0,p:'lavoisier',q:`Why did Lavoisier carry out his experiments in sealed vessels?`,o:[`To stop the metal from burning.`,`To make the experiment look more impressive.`,`To find a cheaper way of heating metals.`,`So that nothing could escape or enter and the total mass before and after could be compared.`],a:3,e:`In a sealed vessel nothing is lost or gained, so weighing everything before and after shows whether the total mass changes.`},
+{s:0,p:'lavoisier',q:`According to the author, Lavoisier's greatest contribution was:`,o:[`discovering oxygen before anyone else.`,`inventing the weighing balance.`,`insisting that explanations must agree with careful measurements.`,`proving that metals cannot burn.`],a:2,e:`The author says it was "less a single discovery than a habit": insisting that explanations agree with careful measurement.`},
+{s:0,p:'lavoisier',q:`The phrase "adjusting the theory to fit each new result" suggests that the supporters of phlogiston:`,o:[`kept altering the theory to protect it from the evidence.`,`had no experimental results to explain.`,`agreed with Lavoisier from the start.`,`never carried out any experiments.`],a:0,e:`Changing the theory after each result, instead of testing it, suggests they were trying to keep it alive.`},
+{s:0,p:'lavoisier',q:`In the passage, "insisted" most nearly means:`,o:[`hesitated`,`demanded firmly`,`suggested casually`,`pretended`],a:1,e:`To insist is to demand something firmly and refuse to give way.`},
+
+{s:0,p:'pay',q:`The author's view of digital payments is best described as:`,o:[`They are harmful and should be stopped.`,`They solve every problem a small trader has.`,`They are useful, but their value depends on systems that are simple, reliable and open to everyone.`,`They matter only in big cities.`],a:2,e:`The last sentence says digital payments are neither a cure-all nor a danger, and that their value depends on the systems around them.`},
+{s:0,p:'pay',q:`Which of the following is NOT mentioned in the passage as a benefit of digital payments?`,o:[`A record of every transaction`,`Easier access to loans for small traders`,`Less chance of cash being lost or stolen`,`Lower prices of goods for customers`],a:3,e:`Records, loans and safety from loss or theft are all mentioned. Lower prices are not.`},
+{s:0,p:'pay',q:`In the passage, "the benefits are uneven" means that the benefits:`,o:[`are not shared equally by everyone.`,`are very small.`,`are available only at certain times of day.`,`cannot be measured.`],a:0,e:`The next sentence explains that some people, such as those without smartphones, may be left out.`},
+{s:0,p:'pay',q:`Why does the author mention a payment that "fails halfway"?`,o:[`To show that digital payments never work.`,`To give an example of a risk that can affect poor households badly.`,`To advertise a new payment app.`,`To prove that cash is always safer.`],a:1,e:`The sentence says such a failure can leave a poor household unsure whether its money has gone. It is an example of a risk, not a claim that payments never work.`},
+
+{s:0,q:`Choose the grammatically correct sentence.`,o:[`The number of applicants for the test have increased this year.`,`The number of applicants for the test has increased this year.`,`The number of applicants for the test are increased this year.`,`Number of applicants for the test have increased this year.`],a:1,e:`The subject is "the number", which is singular, so the verb is "has".`},
+{s:0,q:`Choose the word or phrase that correctly completes the sentence.<br><br>The scientist, along with her two assistants, ___ the data carefully every evening.`,o:[`check`,`have checked`,`are checking`,`checks`],a:3,e:`"Along with her two assistants" does not make the subject plural. The subject is "the scientist", so the verb is "checks".`},
+{s:0,q:`Choose the word closest in meaning to "ubiquitous".`,o:[`rare`,`ancient`,`found everywhere`,`harmful`],a:2,e:`Ubiquitous means seeming to be present everywhere, as mobile phones are today.`},
+{s:0,q:`Choose the word opposite in meaning to "reluctant".`,o:[`eager`,`hesitant`,`unwilling`,`doubtful`],a:0,e:`Reluctant means unwilling. Its opposite is eager.`},
+{s:0,q:`Select the sentence that best completes the paragraph.<br><br><em>A new bus route was started in the town. Shopkeepers near the stops noticed more customers. Students reached school earlier, and office workers saved nearly an hour each day.</em>`,o:[`Therefore, bus routes should never be changed.`,`However, nobody gained anything from the new route.`,`Shopkeepers, in fact, lost most of their business.`,`Thus, one improvement in transport benefited several groups of people at once.`],a:3,e:`The paragraph lists benefits to shopkeepers, students and workers, so the closing sentence should sum up that one change helped many groups.`},
+{s:0,q:`Arrange the sentences in the correct order.<br><br><b>P.</b> As a result, the water turned green and the fish began to die.<br><b>Q.</b> Fertiliser from nearby fields was washed into the pond by heavy rain.<br><b>R.</b> Algae feed on these nutrients and multiply rapidly.<br><b>S.</b> A village pond had always been clean and full of fish.`,o:[`Q – S – R – P`,`S – R – Q – P`,`S – Q – R – P`,`Q – R – P – S`],a:2,e:`Start with the normal situation (S), then the cause (Q), the effect on algae (R) and the final result (P, which begins "As a result").`},
+
+/* ---------- Section 2: Quantitative Reasoning (21-40) ---------- */
+{s:1,q:`A shopkeeper marks an article 25% above its cost price and then allows a discount of 10% on the marked price. What is his percentage profit?`,o:[`10%`,`12%`,`12.5%`,`15%`],a:2,e:`Take cost price = 100. Marked price = 125. Selling price = 125 × 0.9 = 112.5. Profit = 12.5%.`},
+{s:1,q:`The price of sugar rises by 20%. By what percentage must a family reduce its consumption so that its spending on sugar stays the same?`,o:[`16⅔%`,`20%`,`15%`,`25%`],a:0,e:`New price = 1.2 × old. To keep spending equal, consumption must become 1/1.2 = 5/6 of the old amount. The reduction is 1/6 = 16⅔%.`},
+{s:1,q:`A 40-litre mixture of milk and water has milk and water in the ratio 3 : 1. How much water must be added to make the ratio 3 : 2?`,o:[`5 L`,`10 L`,`15 L`,`20 L`],a:1,e:`Milk = 30 L and water = 10 L. For milk : water = 3 : 2, water must be 20 L. So add 20 − 10 = 10 L.`},
+{s:1,q:`The average marks of 30 students in a class is 62. When one more student joins, the average rises to 63. What are the marks of the new student?`,o:[`85`,`90`,`95`,`93`],a:3,e:`New total = 31 × 63 = 1953. Old total = 30 × 62 = 1860. New student = 1953 − 1860 = 93.`},
+{s:1,q:`Find the sum of the mode and the median of this data: 6, 9, 4, 9, 7, 9, 5, 8, 6.`,o:[`15`,`16`,`17`,`18`],a:1,e:`Sorted: 4, 5, 6, 6, 7, 8, 9, 9, 9. The middle (5th) value, the median, is 7. The most frequent value, the mode, is 9. Sum = 16.`},
+{s:1,q:`A car covers the first half of a journey at 40 km/h and the second half at 60 km/h. What is its average speed for the whole journey?`,o:[`48 km/h`,`50 km/h`,`52 km/h`,`45 km/h`],a:0,e:`The distances are equal, so average speed = 2 × 40 × 60 ÷ (40 + 60) = 48 km/h. The simple average of 50 is a common trap.`},
+{s:1,q:`Two trains of lengths 150 m and 100 m run on parallel tracks in opposite directions at 54 km/h and 36 km/h. How long do they take to cross each other completely?`,o:[`8 s`,`12 s`,`10 s`,`15 s`],a:2,e:`Relative speed = 54 + 36 = 90 km/h = 25 m/s. Distance to clear = 150 + 100 = 250 m. Time = 250 ÷ 25 = 10 s.`},
+{s:1,q:`A tank of volume 2.4 m³ is filled by a tap that delivers 20 litres per minute. How long will it take to fill the empty tank?`,o:[`1 hour`,`1 h 30 min`,`2 h 30 min`,`2 hours`],a:3,e:`2.4 m³ = 2400 litres. Time = 2400 ÷ 20 = 120 minutes = 2 hours.`},
+{s:1,q:`A father is three times as old as his son. After 12 years he will be twice as old as his son. What is the son's present age?`,o:[`10 years`,`12 years`,`15 years`,`18 years`],a:1,e:`Let the son be s. Father = 3s. After 12 years: 3s + 12 = 2(s + 12), so s = 12.`},
+{s:1,q:`What is the smallest integer x that satisfies 5 − 3x &lt; −10?`,o:[`6`,`5`,`4`,`7`],a:0,e:`−3x &lt; −15. Dividing by −3 flips the sign, so x &gt; 5. The smallest integer greater than 5 is 6.`},
+{s:1,q:`Two fair dice are thrown together. What is the probability that the sum of the two numbers is a prime number?`,o:[`1/3`,`1/2`,`5/12`,`4/9`],a:2,e:`Prime sums: 2 (1 way), 3 (2 ways), 5 (4 ways), 7 (6 ways), 11 (2 ways) = 15 ways out of 36. 15/36 = 5/12.`},
+{s:1,q:`A wheel has a radius of 21 cm. How many complete turns does it make while covering 132 m? (Take π = 22/7)`,o:[`50`,`100`,`150`,`200`],a:1,e:`Circumference = 2 × 22/7 × 21 = 132 cm. Distance = 132 m = 13200 cm. Turns = 13200 ÷ 132 = 100.`},
+{s:1,q:`A cylindrical bucket has radius 14 cm and height 20 cm. What is its capacity? (Take π = 22/7 and 1000 cm³ = 1 litre)`,o:[`1.232 L`,`6.16 L`,`123.2 L`,`12.32 L`],a:3,e:`Volume = π r² h = 22/7 × 14 × 14 × 20 = 12320 cm³ = 12.32 litres.`},
+{s:1,q:`How many different 4-letter arrangements can be made from the letters of the word ATOMIC if no letter is repeated?`,o:[`120`,`240`,`360`,`720`],a:2,e:`ATOMIC has 6 different letters. Arrangements of 4 from 6 = 6 × 5 × 4 × 3 = 360.`},
+{s:1,g:'cities',q:`Look at the bar graph. By what percentage is the population of City R greater than the population of City Q?`,o:[`66⅔%`,`50%`,`40%`,`20%`],a:0,e:`R = 50 lakh, Q = 30 lakh. Difference = 20 lakh. 20 ÷ 30 × 100 = 66⅔%. Always divide by the smaller value (Q) when asked "greater than Q".`},
+{s:1,g:'cities',q:`Using the same graph, the population of City Q grows by 20% and that of City S falls by 10%. The other two cities stay the same. What is the new total population of the four cities?`,o:[`150 lakh`,`156 lakh`,`160 lakh`,`153 lakh`],a:3,e:`Q becomes 30 × 1.2 = 36. S becomes 30 × 0.9 = 27. New total = 40 + 36 + 50 + 27 = 153 lakh.`},
+{s:1,t:'marks',q:`Which subject has the highest average mark across the three students?`,o:[`Mathematics`,`English`,`Science`,`All three are equal`],a:2,e:`Totals: Mathematics 220, Science 240, English 224. With the same number of students, Science has the highest average (80).`},
+{s:1,q:`What comes next in the series? 3, 8, 18, 38, 78, ?`,o:[`148`,`156`,`158`,`160`],a:2,e:`The differences are 5, 10, 20, 40, so the next is 80. 78 + 80 = 158. (Each term is 2 × the previous term + 2.)`},
+{s:1,q:`<b>Statements:</b> All alloys are mixtures. Some mixtures are liquids.<br><b>Conclusions:</b> I. Some liquids are mixtures. II. Some alloys are liquids.<br>Which of the following follows?`,o:[`Only conclusion I follows`,`Only conclusion II follows`,`Both I and II follow`,`Neither I nor II follows`],a:0,e:`"Some mixtures are liquids" can be turned around to "Some liquids are mixtures", so I follows. The liquid mixtures need not be alloys, so II does not follow.`},
+{s:1,q:`Five friends A, B, C, D and E stand in a row facing north. A stands to the right of C but to the left of B. D is at the extreme right end. E stands between B and D. Who stands in the middle?`,o:[`A`,`C`,`E`,`B`],a:3,e:`From left to right the order is C, A, B, E, D. The middle (third) position is B.`},
+
+/* ---------- Section 3: Domain 3, Science (41-60) ---------- */
+{s:2,q:`What mass of carbon dioxide is formed when 24 g of carbon burns completely in excess oxygen? (C = 12, O = 16)`,o:[`44 g`,`66 g`,`96 g`,`88 g`],a:3,e:`C + O<sub>2</sub> → CO<sub>2</sub>. 24 g of carbon = 24 ÷ 12 = 2 mol, which gives 2 mol of CO<sub>2</sub>. Mass = 2 × 44 = 88 g.`},
+{s:2,q:`Balance the equation Fe + O<sub>2</sub> → Fe<sub>2</sub>O<sub>3</sub>. What is the sum of the coefficients in the balanced equation, using the smallest whole numbers?`,o:[`7`,`9`,`8`,`10`],a:1,e:`4Fe + 3O<sub>2</sub> → 2Fe<sub>2</sub>O<sub>3</sub>. Sum = 4 + 3 + 2 = 9.`},
+{s:2,q:`An atom of an element has mass number 39 and 20 neutrons. How many electrons does its singly positive ion (X<sup>+</sup>) have?`,o:[`19`,`20`,`18`,`17`],a:2,e:`Protons = 39 − 20 = 19. The neutral atom has 19 electrons. X<sup>+</sup> has lost one electron, so it has 18.`},
+{s:2,q:`Which of these elements has the smallest atomic radius?`,o:[`Na`,`Mg`,`Al`,`Cl`],a:3,e:`All four are in period 3. Atomic radius decreases from left to right as the nuclear charge increases. Cl is farthest to the right, so it is smallest.`},
+{s:2,q:`Which of the following compounds contains both ionic and covalent bonds?`,o:[`NaCl`,`NaOH`,`H<sub>2</sub>O`,`CH<sub>4</sub>`],a:1,e:`NaOH has an ionic bond between Na<sup>+</sup> and OH<sup>−</sup>, and a covalent bond between O and H inside OH<sup>−</sup>. NaCl is purely ionic. H<sub>2</sub>O and CH<sub>4</sub> are purely covalent.`},
+{s:2,q:`What is the pH of a 0.001 M solution of NaOH at 25 °C?`,o:[`3`,`10`,`13`,`11`],a:3,e:`NaOH is a strong base, so [OH<sup>−</sup>] = 10<sup>−3</sup> M. pOH = 3, so pH = 14 − 3 = 11.`},
+{s:2,q:`In the reaction Zn + CuSO<sub>4</sub> → ZnSO<sub>4</sub> + Cu, which substance acts as the oxidising agent?`,o:[`Zn`,`ZnSO<sub>4</sub>`,`CuSO<sub>4</sub>`,`Cu`],a:2,e:`Zn loses electrons and is oxidised. Cu<sup>2+</sup> in CuSO<sub>4</sub> gains electrons and is reduced, which makes CuSO<sub>4</sub> the oxidising agent.`},
+{s:2,q:`5.85 g of NaCl is dissolved in water to make 250 mL of solution. What is its molarity? (Na = 23, Cl = 35.5)`,o:[`0.1 M`,`0.4 M`,`0.2 M`,`0.8 M`],a:1,e:`Molar mass of NaCl = 58.5 g/mol. Moles = 5.85 ÷ 58.5 = 0.1 mol. Volume = 0.25 L. Molarity = 0.1 ÷ 0.25 = 0.4 M.`},
+{s:2,q:`Which change will make zinc react faster with dilute hydrochloric acid?`,o:[`Using larger lumps of zinc`,`Cooling the acid in ice`,`Using zinc powder instead of granules`,`Diluting the acid with more water`],a:2,e:`Powder has a larger surface area, so more zinc is exposed to the acid at once. Cooling and diluting both slow the reaction.`},
+{s:2,q:`What is the IUPAC name of CH<sub>3</sub>–CH(CH<sub>3</sub>)–CH<sub>3</sub>?`,o:[`Butane`,`Propane`,`2-methylbutane`,`2-methylpropane`],a:3,e:`The longest chain has 3 carbons (propane) and there is a CH<sub>3</sub> branch on carbon 2, so it is 2-methylpropane. It has 4 carbons in total.`},
+{s:2,q:`How much heat is needed to raise the temperature of 500 g of water from 20 °C to 60 °C? (Specific heat of water = 4.2 J/g·°C)`,o:[`8.4 kJ`,`42 kJ`,`84 kJ`,`126 kJ`],a:2,e:`Q = m × c × ΔT = 500 × 4.2 × 40 = 84 000 J = 84 kJ.`},
+{s:2,q:`A cyclist rides at 18 km/h for 20 minutes. What distance does she cover, in metres?`,o:[`3600 m`,`6000 m`,`360 m`,`1800 m`],a:1,e:`20 minutes = 1/3 hour. Distance = 18 × 1/3 = 6 km = 6000 m.`},
+{s:2,q:`A body of mass 2 kg starts from rest and accelerates uniformly at 3 m/s² for 4 s. How far does it travel in this time?`,o:[`12 m`,`36 m`,`24 m`,`48 m`],a:2,e:`Starting from rest, s = ½ a t² = ½ × 3 × 4² = 24 m. The mass is not needed.`},
+{s:2,q:`A 2 kg ball is dropped from a height of 20 m. Ignoring air resistance and taking g = 10 m/s², what is its kinetic energy just before it hits the ground?`,o:[`40 J`,`200 J`,`4000 J`,`400 J`],a:3,e:`The potential energy lost becomes kinetic energy: m g h = 2 × 10 × 20 = 400 J.`},
+{s:2,q:`A 6 Ω resistor and a 3 Ω resistor are connected in parallel across a 12 V battery. What total current is drawn from the battery?`,o:[`6 A`,`2 A`,`4 A`,`12 A`],a:0,e:`Branch currents: 12 ÷ 6 = 2 A and 12 ÷ 3 = 4 A. Total = 6 A. (Equivalent resistance = 2 Ω, and 12 ÷ 2 = 6 A.)`},
+{s:2,t:'heat',q:`A student heats a block of ice and records its temperature every 2 minutes (see the table). Why does the temperature stay at 0 °C between 2 and 6 minutes?`,o:[`The heater stopped working.`,`The thermometer was faulty.`,`The heat supplied is being used to melt the ice, not to raise its temperature.`,`Ice and water have the same density.`],a:2,e:`During melting, the heat supplied changes the state from solid to liquid at a constant temperature. The temperature rises again (to 12 °C at 8 minutes) once the ice has melted.`},
+{s:2,t:'forest',q:`By what percentage did the forest cover of the state fall from 2001 to 2021?`,o:[`14.5%`,`13.5%`,`15%`,`12%`],a:0,e:`Fall = 600 − 513 = 87 thousand sq km. Percentage fall = 87 ÷ 600 × 100 = 14.5%. Divide by the starting value (2001).`},
+{s:2,g:'co2',q:`If the emissions from the power sector are cut by 20% and the other sectors stay the same, by what percentage does the total emission fall?`,o:[`8%`,`10%`,`9%`,`20%`],a:2,e:`Total = 450 + 250 + 200 + 100 = 1000. Power falls by 20% of 450 = 90. New total = 910. Fall = 90 ÷ 1000 = 9%.`},
+{s:2,t:'pm',q:`On which day was the percentage increase in PM2.5 over the previous day the greatest?`,o:[`Tuesday`,`Wednesday`,`Thursday`,`Friday`],a:0,e:`Tuesday: 30 ÷ 60 = 50%. Wednesday: 30 ÷ 90 = 33⅓%. Thursday and Friday show falls. Wednesday has the same rise in units as Tuesday, but a smaller percentage.`},
+{s:2,q:`Three beakers each hold 100 mL of water at 25 °C. The same mass of sugar is added to each.<br>Beaker A: powdered sugar, stirred. It dissolves in 40 s.<br>Beaker B: sugar crystals, not stirred. It dissolves in 180 s.<br>Beaker C: sugar crystals, stirred. It dissolves in 90 s.<br>Which conclusion is best supported by the results?`,o:[`Crystals dissolve faster than powder.`,`Stirring speeds up dissolving, because B and C differ only in stirring.`,`Powdered and crystal sugar dissolve at the same rate.`,`Stirring has no effect on the time taken.`],a:1,e:`B and C are the same except for stirring, and C is much faster. A and C show that powder is faster than crystals, which rules out the first and third options.`}
+];
+</script>
+
+<script>
+(function(){
+const KEY='apu-chem-mock-2-hard-v1';
+const TOTAL_MS=3*60*60*1000;
+const N=Q.length;
+const $=id=>document.getElementById(id);
+let S=null,timer=null,filter='all';
+
+/* passage ranges, e.g. "questions 1-5" */
+const PR={};
+Q.forEach((q,i)=>{if(q.p){if(!PR[q.p])PR[q.p]=[i,i];else PR[q.p][1]=i;}});
+
+function sGet(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+function sSet(){try{localStorage.setItem(KEY,JSON.stringify({ans:S.ans,flag:S.flag,cur:S.cur,startAt:S.startAt,endAt:S.endAt}))}catch(e){}}
+function sDel(){try{localStorage.removeItem(KEY)}catch(e){}}
+function hms(ms){ms=Math.max(0,ms);const t=Math.floor(ms/1000);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function show(id){['start','exam','result'].forEach(x=>{$(x).hidden=(x!==id)});window.scrollTo(0,0);}
+function answered(){return S.ans.filter(x=>x>=0).length;}
+
+function tableHTML(k){
+  const t=TABLES[k];
+  return `<div class="tbl-wrap"><table class="dt"><caption>${t.caption}</caption><thead><tr>${t.head.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((c,j)=>j?`<td class="num">${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function graphHTML(k){
+  const g=GRAPHS[k];const mx=Math.max.apply(null,g.data.map(d=>d[1]));
+  const lab=g.caption+': '+g.data.map(d=>d[0]+' '+d[1]).join(', ');
+  return `<figure class="gr" role="img" aria-label="${lab}"><figcaption>${g.caption}</figcaption>${g.data.map(d=>`<div class="gr-row"><span class="gr-l">${d[0]}</span><span class="gr-t"><span class="gr-b" style="width:${(d[1]/mx*100).toFixed(1)}%"></span></span><span class="gr-v">${d[1]}</span></div>`).join('')}</figure>`;
+}
+function passageHTML(key){
+  const r=PR[key];
+  return `<div class="passage"><p class="plabel">${PASSAGES[key].title} · questions ${r[0]+1}–${r[1]+1}</p><p>${PASSAGES[key].text}</p></div>`;
+}
+
+/* ---------- Start ---------- */
+function renderStart(){
+  const saved=sGet();
+  const ok=saved&&Array.isArray(saved.ans)&&saved.ans.length===N&&saved.endAt>Date.now();
+  if(saved&&!ok)sDel();
+  $('resumeBox').hidden=!ok;
+  $('startActions').hidden=!!ok;
+  if(ok){
+    const a=saved.ans.filter(x=>x>=0).length;
+    $('resumeText').textContent='You have a test in progress: '+a+' of '+N+' answered, '+hms(saved.endAt-Date.now())+' left.';
+  }
+}
+function begin(resume){
+  if(resume){
+    const sv=sGet();
+    S={ans:sv.ans,flag:sv.flag||Array(N).fill(false),cur:Math.min(N-1,Math.max(0,sv.cur||0)),startAt:sv.startAt,endAt:sv.endAt,done:false};
+  }else{
+    const now=Date.now();
+    S={ans:Array(N).fill(-1),flag:Array(N).fill(false),cur:0,startAt:now,endAt:now+TOTAL_MS,done:false};
+    sSet();
+  }
+  show('exam');
+  drawAll();
+  clearInterval(timer);
+  timer=setInterval(tick,1000);
+  tick();
+}
+
+/* ---------- Exam ---------- */
+function tick(){
+  if(!S||S.done)return;
+  const left=S.endAt-Date.now();
+  if(left<=0){finish(true);return;}
+  const t=$('timer');
+  t.textContent=hms(left);
+  t.classList.toggle('warn',left<10*60*1000);
+}
+function renderQ(){
+  const i=S.cur,q=Q[i];
+  let h=`<div class="qmeta"><span>Question ${i+1} of ${N} · ${SECTIONS[q.s].name}</span><button type="button" class="flagbtn${S.flag[i]?' on':''}" id="flagBtn" aria-pressed="${S.flag[i]?'true':'false'}">${S.flag[i]?'Marked for review':'Mark for review'}</button></div>`;
+  if(q.p)h+=passageHTML(q.p);
+  if(q.t)h+=tableHTML(q.t);
+  if(q.g)h+=graphHTML(q.g);
+  h+=`<p class="qtext">${q.q}</p><div class="opts" role="radiogroup" aria-label="Answer options">`;
+  q.o.forEach((o,k)=>{
+    h+=`<label class="opt${S.ans[i]===k?' sel':''}"><input type="radio" name="opt" value="${k}"${S.ans[i]===k?' checked':''}><span class="key">${'ABCD'[k]}</span><span class="txt">${o}</span></label>`;
+  });
+  h+=`</div><div class="qfoot"><button type="button" class="linkbtn" id="clearBtn"${S.ans[i]<0?' disabled':''}>Clear answer</button></div>`;
+  $('qCard').innerHTML=h;
+}
+function renderTabs(){
+  $('tabs').innerHTML=SECTIONS.map((sec,si)=>{
+    let a=0;for(let i=sec.from;i<=sec.to;i++)if(S.ans[i]>=0)a++;
+    const on=Q[S.cur].s===si;
+    return `<button type="button" class="tab${on?' on':''}" data-s="${si}"${on?' aria-current="true"':''}>${sec.short}<span class="cnt">${a}/${sec.to-sec.from+1}</span></button>`;
+  }).join('');
+}
+function renderPal(){
+  let h='';
+  SECTIONS.forEach(sec=>{
+    h+=`<div class="pal-sec"><p class="pal-title">${sec.name}</p><div class="pal-grid">`;
+    for(let i=sec.from;i<=sec.to;i++){
+      const c=['pn'];
+      if(S.ans[i]>=0)c.push('ans');
+      if(S.flag[i])c.push('flag');
+      if(i===S.cur)c.push('cur');
+      h+=`<button type="button" class="${c.join(' ')}" data-i="${i}" aria-label="Question ${i+1}${S.ans[i]>=0?', answered':', not answered'}${S.flag[i]?', marked for review':''}">${i+1}</button>`;
+    }
+    h+='</div></div>';
+  });
+  $('pal').innerHTML=h;
+}
+function updateCounts(){$('ansCount').textContent=answered()+' of '+N+' answered';}
+function updateNav(){
+  $('prevBtn').disabled=S.cur===0;
+  $('nextBtn').textContent=S.cur===N-1?'Finish':'Next';
+}
+function drawAll(){renderQ();renderTabs();renderPal();updateCounts();updateNav();}
+function afterChange(){renderTabs();renderPal();updateCounts();sSet();}
+function go(i){S.cur=Math.max(0,Math.min(N-1,i));drawAll();sSet();window.scrollTo(0,0);}
+function pick(k){
+  if(k>=Q[S.cur].o.length)return;
+  S.ans[S.cur]=k;
+  document.querySelectorAll('#qCard .opt').forEach((l,j)=>{l.classList.toggle('sel',j===k);l.querySelector('input').checked=(j===k);});
+  $('clearBtn').disabled=false;
+  afterChange();
+}
+function openConfirm(){
+  const a=answered(),f=S.flag.filter(Boolean).length;
+  $('cBody').innerHTML=`You have answered <strong>${a}</strong> of ${N} questions. <strong>${N-a}</strong> ${N-a===1?'is':'are'} unanswered${f?` and <strong>${f}</strong> ${f===1?'is':'are'} marked for review`:''}. Time left: <strong>${hms(S.endAt-Date.now())}</strong>. You cannot change answers after submitting.`;
+  $('confirm').hidden=false;
+  $('keepBtn').focus();
+}
+
+/* ---------- Result ---------- */
+function finish(auto){
+  clearInterval(timer);
+  S.done=true;
+  sDel();
+  $('confirm').hidden=true;
+  renderResult(auto);
+  show('result');
+}
+function renderResult(auto){
+  const sc=SECTIONS.map(()=>0);
+  let correct=0,wrong=0,skip=0;
+  Q.forEach((q,i)=>{
+    if(S.ans[i]<0)skip++;
+    else if(S.ans[i]===q.a){correct++;sc[q.s]++;}
+    else wrong++;
+  });
+  $('autoBanner').hidden=!auto;
+  $('scoreBig').textContent=correct+' / '+N;
+  $('scorePct').textContent=Math.round(correct/N*100)+'%';
+  const used=Math.min(Date.now(),S.endAt)-S.startAt;
+  $('stats').innerHTML=`<div><dt>Correct</dt><dd>${correct}</dd></div><div><dt>Wrong</dt><dd>${wrong}</dd></div><div><dt>Skipped</dt><dd>${skip}</dd></div><div><dt>Time used</dt><dd>${hms(used)}</dd></div>`;
+  $('secBars').innerHTML=SECTIONS.map((sec,si)=>{
+    const tot=sec.to-sec.from+1;
+    return `<div class="secrow"><span>${sec.name}</span><span class="v">${sc[si]} / ${tot}</span><div class="track"><div class="fill" style="width:${Math.round(sc[si]/tot*100)}%"></div></div></div>`;
+  }).join('');
+  let w=0;sc.forEach((v,i)=>{if(v<sc[w])w=i;});
+  const spread=Math.max(...sc)-Math.min(...sc);
+  $('focusLine').textContent=spread===0?'Your three sections scored evenly. Read the explanations for every question you missed.':'Focus next on '+SECTIONS[w].name+'. Start the review below with the questions you got wrong in that section.';
+  filter='all';
+  document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('on',b.dataset.f==='all'));
+  renderReview();
+}
+function renderReview(){
+  let h='',shown=0;
+  Q.forEach((q,i)=>{
+    const u=S.ans[i];
+    const st=u<0?'skip':(u===q.a?'ok':'bad');
+    if(filter!=='all'&&st!==filter)return;
+    shown++;
+    const label=st==='ok'?'Correct':(st==='bad'?'Wrong':'Skipped');
+    h+=`<article class="rv"><div class="rv-top"><strong>Question ${i+1}</strong><span>${SECTIONS[q.s].short}</span><span class="pill ${st}">${label}</span></div>`;
+    if(q.p)h+=`<details><summary>Show ${PASSAGES[q.p].title.split(' · ')[0].toLowerCase()}</summary>${passageHTML(q.p)}</details>`;
+    if(q.t)h+=tableHTML(q.t);
+    if(q.g)h+=graphHTML(q.g);
+    h+=`<p class="qtext">${q.q}</p><div class="opts">`;
+    q.o.forEach((o,k)=>{
+      let c='opt',tag='';
+      if(k===q.a){c+=' correct';tag=k===u?'Your answer · correct':'Correct answer';}
+      else if(k===u){c+=' wrong';tag='Your answer';}
+      h+=`<div class="${c}"><span class="key">${'ABCD'[k]}</span><span class="txt">${o}${tag?`<span class="tag">${tag}</span>`:''}</span></div>`;
+    });
+    h+=`</div><div class="expl"><b>Explanation.</b> ${q.e}</div></article>`;
+  });
+  $('review').innerHTML=shown?h:'<p class="empty">Nothing to show for this filter.</p>';
+}
+
+/* ---------- Events ---------- */
+$('startBtn').addEventListener('click',()=>begin(false));
+$('resumeBtn').addEventListener('click',()=>begin(true));
+$('freshBtn').addEventListener('click',()=>{sDel();begin(false);});
+$('qCard').addEventListener('change',e=>{if(e.target&&e.target.name==='opt')pick(+e.target.value);});
+$('qCard').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='flagBtn'){S.flag[S.cur]=!S.flag[S.cur];renderQ();afterChange();$('flagBtn').focus();}
+  else if(t.id==='clearBtn'){S.ans[S.cur]=-1;renderQ();afterChange();}
+});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i);});
+$('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-s]');if(!b)return;
+  const si=+b.dataset.s;
+  if(Q[S.cur].s!==si)go(SECTIONS[si].from);
+});
+$('prevBtn').addEventListener('click',()=>go(S.cur-1));
+$('nextBtn').addEventListener('click',()=>{if(S.cur===N-1)openConfirm();else go(S.cur+1);});
+$('submitBtn').addEventListener('click',openConfirm);
+$('submitBtn2').addEventListener('click',openConfirm);
+$('keepBtn').addEventListener('click',()=>{$('confirm').hidden=true;});
+$('doSubmit').addEventListener('click',()=>finish(false));
+$('retakeBtn').addEventListener('click',()=>{sDel();S=null;renderStart();show('start');});
+$('filters').addEventListener('click',e=>{
+  const b=e.target.closest('[data-f]');if(!b)return;
+  filter=b.dataset.f;
+  document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));
+  renderReview();
+});
+document.addEventListener('keydown',e=>{
+  if(!S||S.done||$('exam').hidden)return;
+  if(!$('confirm').hidden){if(e.key==='Escape')$('confirm').hidden=true;return;}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(['1','2','3','4'].indexOf(e.key)>=0){pick(+e.key-1);return;}
+  const t=e.target;
+  if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&!(t&&t.tagName==='INPUT')){
+    go(e.key==='ArrowRight'?S.cur+1:S.cur-1);
+  }
+});
+
+renderStart();
+show('start');
+})();
+</script>
+
+</body>
+</html>
